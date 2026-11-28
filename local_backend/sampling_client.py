@@ -89,7 +89,10 @@ class LocalSamplingClient:
         self.base_model_name = base_model_name
         self.adapter_name = adapter_name
         self.tokenizer = tokenizer  # optional; only needed for compute_logprobs
-        self._client = httpx.AsyncClient(timeout=request_timeout, transport=transport)
+        # No pool timeout: a big batch on few servers queues thousands of requests behind the
+        # connection limit, and waiting for a free connection is not a server failure.
+        timeout = httpx.Timeout(request_timeout, pool=None)
+        self._client = httpx.AsyncClient(timeout=timeout, transport=transport)
 
     def _acquire_url(self) -> str:
         """Least in-flight server; ties broken round-robin. Caller must _release_url."""

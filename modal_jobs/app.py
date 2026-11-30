@@ -17,7 +17,7 @@ container start (edits need no image rebuild).
 
 Resources are read when `modal run` imports this file (and baked into the image env so the
 container sees the same values):
-  CLLM_MODAL_GPU      GPU spec per node (default "L40S:4"); e.g. "A100-80GB:4", "H100:8".
+  CLLM_MODAL_GPU      GPU spec per node (default "H100:2": 1 vLLM + 1 trainer); e.g. "H100:4", "H100:8".
                       Empty: CPU-only (DRY_RUN=1 checks, check_image without GPU billing)
   CLLM_MODAL_NODES    nodes (default 1). >1 uses a Modal cluster: full nodes only (e.g. "H100:8"),
                       every container runs the script with its node index (lean, train_dist).
@@ -47,7 +47,7 @@ REPO = Path(__file__).resolve().parents[1]
 REMOTE_REPO = "/root/repo"
 HERE = Path(__file__).resolve().parent
 
-GPU = os.environ.get("CLLM_MODAL_GPU", "L40S:4") or None
+GPU = os.environ.get("CLLM_MODAL_GPU", "H100:2") or None
 NODES = int(os.environ.get("CLLM_MODAL_NODES", "1"))
 RDMA = os.environ.get("CLLM_MODAL_RDMA", "0") == "1"
 RETRIES = int(os.environ.get("CLLM_MODAL_RETRIES", "2"))

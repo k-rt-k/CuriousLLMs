@@ -372,15 +372,19 @@ CLLM_MODAL_SECRETS= modal run modal_jobs/app.py::check_image
 Running (one `--script` per `slurm/sbatch_<script>.sh`; `--vars` are what `sbatch --export` would pass):
 
 ```bash
-CLLM_MODAL_GPU=L40S:4 modal run --detach modal_jobs/app.py --script lean \
-    --vars "MODEL_NAME=Qwen/Qwen3-8B NUM_BATCHES=3 EVAL_EVERY=0"
-CLLM_MODAL_GPU=L40S:4 modal run --detach modal_jobs/app.py --script lean \
+modal run --detach modal_jobs/app.py --script lean \
+    --vars "MODEL_NAME=Qwen/Qwen3-8B NUM_BATCHES=3 EVAL_EVERY=0"          # default GPU: H100:2
+CLLM_MODAL_GPU=H100:4 modal run --detach modal_jobs/app.py --script lean \
     --vars "MODEL_NAME=openai/gpt-oss-20b FSDP=1"
 CLLM_MODAL_GPU=L40S:1 modal run --detach modal_jobs/app.py --script eval --vars "MODEL_NAME=... MODEL_PATH=..."
 # multi-node (Modal cluster; full nodes only, RDMA on H100-class GPUs): lean and train_dist
 CLLM_MODAL_GPU=H100:8 CLLM_MODAL_NODES=2 CLLM_MODAL_RDMA=1 modal run --detach modal_jobs/app.py --script lean ...
 ```
 
+- GPU default `H100:2` (1 vLLM server + 1 trainer rank) is the cheapest per batch by estimate; `H100:4` is
+  faster for a little more. Measured on `L40S:4`, one full-size Qwen3-8B batch (128x16 groups, 2048 tokens)
+  took 55 min (33 min sampling, 20 min training). Only one vLLM server runs per node, so extra GPUs only
+  speed up training.
 - `--run-id` sets `JOB_ID` (default `<script>-<UTC timestamp>`); `LOG_DIR` is `/vol/logs/<run-id>-<model>`, the
   job log `/vol/logs/<run-id>.node<N>.out`. Pass an earlier run id to resume that run.
 - Preemption: Modal sends an interrupt and kills the container 30 s later, then reruns the call with the same

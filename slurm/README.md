@@ -192,9 +192,10 @@ LOG_DIR=/tmp/vllm-smoke MODEL_NAME=Qwen/Qwen2.5-0.5B-Instruct \
     source slurm/launch_vllm.sh
 curl -s $VLLM_URL/v1/models | python -m json.tool
 
-# 2. End-to-end tiny training run (request a debug GPU first):
-srun --partition=debug --gres=gpu:L40S:1 --time=1:00:00 --pty zsh
-# inside the interactive shell:
+# 2. End-to-end tiny training run (request an interactive GPU node first;
+#    srun/salloc are banned on the preempt-only cluster):
+~/.claude/scripts/node-alloc.sh shell --gpus 1
+# inside the interactive shell (on the node):
 MODEL_NAME=Qwen/Qwen2.5-0.5B-Instruct LORA_RANK=8 GROUP_SIZE=4 \
 GROUPS_PER_BATCH=4 EXTRA_ARGS="env=arithmetic eval_every=2 save_every=2 max_tokens=128" \
     bash slurm/sbatch_train.sh

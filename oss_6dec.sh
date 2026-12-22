@@ -1,11 +1,13 @@
 #!/usr/bin/zsh
-#SBATCH --partition=general
+#SBATCH --partition=preempt
 #SBATCH --gres=gpu:A100_80GB:1
 #SBATCH --time=16:00:00 #hour-minute-second
 #SBATCH --mem=48G
 #SBATCH --mail-type=BEGIN,END,FAIL # Send email at job start, end, and failure
 #SBATCH --mail-user=ksnair@andrew.cmu.edu # Replace with your email address
 #SBATCH --output=/home/ksnair/CuriousLLMs/logs/output-%A_%a.out
+#SBATCH --qos=preempt_qos
+#SBATCH --requeue
 
 
 source ~/micromamba/etc/profile.d/mamba.sh

@@ -1,12 +1,14 @@
 #!/usr/bin/env zsh
 #SBATCH --job-name=cllm-eval
-#SBATCH --partition=general
+#SBATCH --partition=preempt
 #SBATCH --gres=gpu:L40S:1
 #SBATCH --mem=48G
 #SBATCH --time=4:00:00
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=kartiknsree@gmail.com
 #SBATCH --output=/data/hf_cache/ksnair/CuriousLLMs_logs/slurm-eval-%j.out
+#SBATCH --qos=preempt_qos
+#SBATCH --requeue
 #
 # Eval-only sbatch: launches vLLM, runs math_evaluation.py.
 

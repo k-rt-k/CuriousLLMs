@@ -1,12 +1,14 @@
 #!/usr/bin/env zsh
 #SBATCH --job-name=cllm-format
-#SBATCH --partition=general
+#SBATCH --partition=preempt
 #SBATCH --gres=gpu:L40S:1
 #SBATCH --mem=64G
 #SBATCH --time=8:00:00
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=kartiknsree@gmail.com
 #SBATCH --output=/data/hf_cache/ksnair/CuriousLLMs_logs/slurm-%j.out
+#SBATCH --qos=preempt_qos
+#SBATCH --requeue
 #
 # Format SFT (cold-start) stage — DeepSeek-R1 style. Teaches the LoRA the
 # target output format (chat-template + \boxed{answer}) before RL kicks in.

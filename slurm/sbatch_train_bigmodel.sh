@@ -1,6 +1,6 @@
 #!/usr/bin/env zsh
 #SBATCH --job-name=cllm-train-big
-#SBATCH --partition=general
+#SBATCH --partition=preempt
 #SBATCH --gres=gpu:A100_80GB:4
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=192G
@@ -8,6 +8,8 @@
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=kartiknsree@gmail.com
 #SBATCH --output=/data/hf_cache/ksnair/CuriousLLMs_logs/slurm-%j.out
+#SBATCH --qos=preempt_qos
+#SBATCH --requeue
 #
 # Big-model RL training (gpt-oss-20b, Llama-3.1-8B-Instruct, etc.).
 #
